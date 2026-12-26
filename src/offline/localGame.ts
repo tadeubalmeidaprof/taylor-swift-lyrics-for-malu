@@ -7,6 +7,7 @@ export const OFFLINE_TOKEN_PREFIX = 'offline:'
 // Partida jogada inteiramente no aparelho. Segue as mesmas regras das
 // funções do Supabase (submit_live_guess, set_game_paused, give_up_game).
 export type LocalGame = {
+  training?: boolean
   id: string
   song: OfflineSong
   expiresAt: number
@@ -38,7 +39,7 @@ export function localRemainingSeconds(game: LocalGame, now = Date.now()) {
 }
 
 export function expireIfNeeded(game: LocalGame, now = Date.now()): LocalGame {
-  if (game.status === 'active' && game.pausedAt === null && game.expiresAt <= now) {
+  if (!game.training && game.status === 'active' && game.pausedAt === null && game.expiresAt <= now) {
     return { ...game, status: 'expired' }
   }
   return game

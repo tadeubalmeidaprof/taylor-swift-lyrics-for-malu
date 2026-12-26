@@ -1,4 +1,5 @@
 type GameHeaderProps = {
+  training?: boolean
   found: number
   total: number
   remainingSeconds: number
@@ -18,6 +19,7 @@ function formatTime(seconds: number) {
 }
 
 export function GameHeader({
+  training,
   found,
   total,
   remainingSeconds,
@@ -29,7 +31,7 @@ export function GameHeader({
   pauseError,
   onTogglePause,
 }: GameHeaderProps) {
-  const urgent = active && !paused && remainingSeconds <= 60
+  const urgent = !training && active && !paused && remainingSeconds <= 60
 
   return (
     <header className="game-header">
@@ -45,8 +47,8 @@ export function GameHeader({
         </div>
 
         <div className="game-time-actions">
-          <div className={'timer ' + (urgent ? 'timer-urgent' : '')} aria-label="Tempo restante">
-            {formatTime(remainingSeconds)}
+          <div className={'timer ' + (urgent ? 'timer-urgent' : '')} aria-label={training ? 'Sem limite de tempo' : 'Tempo restante'}>
+            {training ? '∞' : formatTime(remainingSeconds)}
           </div>
 
           {active && (

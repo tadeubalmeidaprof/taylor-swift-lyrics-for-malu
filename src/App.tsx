@@ -8,6 +8,8 @@ import { IntroScreen } from './components/IntroScreen'
 import { LyricsGrid } from './components/LyricsGrid'
 import { LoadingScreen } from './components/LoadingScreen'
 import { useGame } from './hooks/useGame'
+import { Modes, ModeButtons, type Mode } from './Modes'
+import './modes.css'
 
 function setThemeColor(color: string) {
   const meta = document.querySelector('meta[name="theme-color"]')
@@ -15,6 +17,7 @@ function setThemeColor(color: string) {
 }
 
 export default function App() {
+  const [mode, setMode] = useState<Mode | null>(null)
   const [showGiveUp, setShowGiveUp] = useState(false)
 
   const {
@@ -44,8 +47,10 @@ export default function App() {
       return <LoadingScreen />
     }
 
+    if (mode) return <Modes key={mode} mode={mode} home={() => setMode(null)} />
     return (
       <IntroScreen
+        modes={<ModeButtons open={setMode} />}
         onPlay={start}
         loading={false}
         error={startError}

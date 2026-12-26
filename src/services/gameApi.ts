@@ -60,6 +60,21 @@ function toOfflineSong(row: SongRow): OfflineSong {
   }
 }
 
+export type Track = Pick<OfflineSong, 'songId' | 'title' | 'album'>
+
+export async function catalog(): Promise<Track[]> {
+  const { data, error } = await supabase.rpc('mode_catalog').abortSignal(AbortSignal.timeout(10000))
+  if (error || !data?.length) throw new Error('Catálogo indisponível')
+  return data.map((row: SongRow) => ({ songId: Number(row.song_id), title: row.title, album: row.album }))
+}
+
+export async function modeSong(id?: number) {
+  const { data, error } = await supabase.rpc('mode_song', { p_song_id: id ?? null })
+    .abortSignal(AbortSignal.timeout(10000))
+  if (error || !data?.length) throw new Error('Música indisponível')
+  return { song: toOfflineSong(data[0]), day: data[0].challenge_date as string }
+}
+
 export async function fetchOfflinePack(clientId: string, count: number): Promise<OfflineSong[]> {
   const { data, error } = await supabase
     .rpc('get_offline_pack', { p_client_id: clientId, p_count: count })
