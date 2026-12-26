@@ -321,6 +321,23 @@
   height: 25px;
   stroke: #e0c7ef;
 }
+.daily-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 14px Arial, sans-serif;
+}
+.daily-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  background: #ebc6ff12;
+  border: 1px solid #ebc6ff40;
+  border-radius: 24px;
+  color: #efdafa;
+  font: 600 14px 'Segoe UI', sans-serif;
+}
 .mode-buttons small {
   font:
     12px 'Segoe UI',

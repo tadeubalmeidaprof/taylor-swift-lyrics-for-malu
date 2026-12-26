@@ -10,7 +10,7 @@ import {
   localRemainingSeconds,
   localSetPaused,
 } from './offline/localGame'
-import { today, previousDay, read, save, current, type Mode, type Round } from './modeState'
+import { today, dailyStreak, read, save, current, type Mode, type Round } from './modeState'
 import { FloatingGameControls } from './components/FloatingGameControls'
 import { GameHeader } from './components/GameHeader'
 import { GuessInput } from './components/GuessInput'
@@ -32,9 +32,19 @@ function useDay() {
   return day
 }
 
+function Streak({ count }: { count: number }) {
+  return (
+    <div className="daily-streak">
+      <span aria-hidden="true">🔥</span>
+      {count === 1 ? '1 música completa' : count + ' músicas completas'} em sequência
+    </div>
+  )
+}
+
 export function ModeButtons({ open }: { open: (mode: Mode) => void }) {
   const day = useDay()
   const daily = read('daily')
+  const count = dailyStreak(daily, day)
   const subtitle =
     daily?.day === day
       ? current(daily).status === 'active'
@@ -44,7 +54,10 @@ export function ModeButtons({ open }: { open: (mode: Mode) => void }) {
   return (
     <div className="mode-buttons">
       <button onClick={() => open('daily')}>
-        <Art svg={calendar} />
+        <span className="daily-icon">
+          <Art svg={calendar} />
+          {count > 0 && <span aria-label={count + ' em sequência'}>🔥 {count}</span>}
+        </span>
         Desafio diário<small>{subtitle}</small>
       </button>
       <button onClick={() => open('training')}>
@@ -127,9 +140,9 @@ export function Modes({ mode, home }: { mode: Mode; home: () => void }) {
     }
   }
   function start(song: OfflineSong, isTraining = true) {
-    const old = read('daily')
-    const streak = old?.day === previousDay(today()) ? old.streak + 1 : 1
-    update({ ...createLocalGame(song), training: isTraining, day: today(), streak })
+    const day = today()
+    const completedBefore = isTraining ? undefined : dailyStreak(read('daily'), day)
+    update({ ...createLocalGame(song), training: isTraining, day, completedBefore })
   }
   function dailyStart() {
     void request(async () => {
@@ -270,6 +283,7 @@ export function Modes({ mode, home }: { mode: Mode; home: () => void }) {
           <>
             <label>{dateText}</label>
             <h1>Desafio diário</h1>
+            <Streak count={dailyStreak(read('daily'), day)} />
             <RecordArt />
             <h2>Uma música surpresa</h2>
             <p>
@@ -293,7 +307,7 @@ export function Modes({ mode, home }: { mode: Mode; home: () => void }) {
                 {found} de {total} palavras
               </small>
             </div>
-            <h2>{round.streak === 1 ? 'Primeiro dia' : round.streak + ' dias seguidos'}, Malu!</h2>
+            <Streak count={dailyStreak(round, round.day)} />
             <p>
               {found === total
                 ? 'Você completou a música!'

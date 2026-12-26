@@ -1,11 +1,21 @@
 import { expireIfNeeded, type LocalGame } from './offline/localGame'
 
 export type Mode = 'daily' | 'training'
-export type Round = LocalGame & { day: string; streak: number; elapsed?: number }
+export type Round = LocalGame & { day: string; completedBefore?: number; elapsed?: number }
 const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bahia' })
 export const today = () => date.format(new Date())
 export const previousDay = (day: string) => date.format(Date.parse(day + 'T12:00Z') - 86400000)
 const key = (mode: Mode) => 'swifter-modes-v1-' + mode
+
+// Older saves counted attempts. Only the last result can be verified.
+export function dailyStreak(round: Round | null, day = today()) {
+  if (!round || round.training) return 0
+  const before = round.completedBefore ?? 0
+  if (round.status === 'completed' && round.foundPositions.length === round.song.wordCount) {
+    return round.day === day || round.day === previousDay(day) ? before + 1 : 0
+  }
+  return round.day === day && current(round).status === 'active' ? before : 0
+}
 
 export function read(mode: Mode): Round | null {
   try {
