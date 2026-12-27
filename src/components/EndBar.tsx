@@ -9,6 +9,9 @@ type EndBarProps = {
   onNext: () => void
   onHome: () => void
   loading?: boolean
+  // Por padrão, só dá para repetir uma música que não foi completada.
+  canReplay?: boolean
+  nextLabel?: string
 }
 
 const statusCopy: Record<Exclude<GameStatus, 'active'>, string> = {
@@ -26,6 +29,8 @@ export function EndBar({
   onNext,
   onHome,
   loading,
+  canReplay = status === 'expired' || status === 'abandoned',
+  nextLabel = 'PRÓXIMA',
 }: EndBarProps) {
   if (status === 'active') return null
 
@@ -47,7 +52,7 @@ export function EndBar({
           INÍCIO
         </button>
 
-        {(status === 'expired' || status === 'abandoned') && (
+        {canReplay && (
           <button className="end-replay-button" type="button" onClick={onReplay} disabled={loading}>
             REPETIR
           </button>
@@ -58,7 +63,7 @@ export function EndBar({
           onClick={onNext}
           disabled={loading}
         >
-          {loading ? 'AGUARDE' : 'PRÓXIMA'}
+          {loading ? 'AGUARDE' : nextLabel}
         </button>
       </div>
       {replayError && <p className="end-replay-error" role="alert">{replayError}</p>}

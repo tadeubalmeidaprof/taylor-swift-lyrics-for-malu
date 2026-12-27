@@ -17,6 +17,16 @@ export type LocalGame = {
   status: GameStatus
 }
 
+// No jogo online, a resposta do servidor demora um instante, e é essa demora que
+// deixa continuar de "the" para "there" sem o campo ser limpo no meio. No
+// aparelho a palavra é conferida e revelada na hora, mas a resposta para o campo
+// espera o mesmo instante, para a digitação ser igual em todos os modos.
+const LOCAL_ANSWER_DELAY_MS = 250
+
+export function answerLikeOnline(outcome: GuessOutcome): Promise<GuessOutcome> {
+  return new Promise((resolve) => setTimeout(() => resolve(outcome), LOCAL_ANSWER_DELAY_MS))
+}
+
 export function isOfflineToken(token: string) {
   return token.startsWith(OFFLINE_TOKEN_PREFIX)
 }

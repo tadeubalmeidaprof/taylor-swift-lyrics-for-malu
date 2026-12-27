@@ -3,6 +3,7 @@ import { Art, icons, arrow, calendar, inf, RecordArt } from './ModeArt'
 import { catalog, modeSong, type Track } from './services/gameApi'
 import { loadOfflinePack, type OfflineSong } from './offline/offlinePack'
 import {
+  answerLikeOnline,
   createLocalGame,
   localGameToSession,
   localGiveUp,
@@ -11,6 +12,7 @@ import {
   localSetPaused,
 } from './offline/localGame'
 import { today, dailyStreak, read, save, current, type Mode, type Round } from './modeState'
+import { EndBar } from './components/EndBar'
 import { FloatingGameControls } from './components/FloatingGameControls'
 import { GameHeader } from './components/GameHeader'
 import { GuessInput } from './components/GuessInput'
@@ -103,7 +105,12 @@ export function Modes({ mode, home }: { mode: Mode; home: () => void }) {
     try {
       const saved = save(next)
       setRound(saved)
-      if (saved.status !== 'active') go(saved.training ? 'review' : 'summary')
+      if (saved.status !== 'active' && page === 'play') {
+        // Como no clássico: a letra fica na tela, sem mudar a rolagem.
+        setPage('review')
+        setConfirm(false)
+        setError('')
+      } else if (saved.status !== 'active') go(saved.training ? 'review' : 'summary')
       else if (page !== 'play') go('play')
     } catch {
       setError('Não foi possível salvar. Confira o espaço no aparelho.')
@@ -170,7 +177,8 @@ export function Modes({ mode, home }: { mode: Mode; home: () => void }) {
         limited = true
       }
       if (index === 0) {
-        const track = pick(options)
+        const others = options.filter((t) => t.songId !== round?.song.songId)
+        const track = pick(others.length ? others : options)
         start(offline.find((s) => s.songId === track.songId) ?? (await modeSong(track.songId)).song)
       } else {
         setTracks(options)
@@ -206,24 +214,21 @@ export function Modes({ mode, home }: { mode: Mode; home: () => void }) {
                 onGuess={async (word) => {
                   const result = localGuess(round, word)
                   if (result.game !== round) update({ ...round, ...result.game })
-                  return result.outcome
+                  return answerLikeOnline(result.outcome)
                 }}
               />
             ) : (
-              <div className="end-bar">
-                <div className="end-copy">
-                  <strong>{s.finalTitle}</strong>
-                  <span>{s.finalAlbum}</span>
-                </div>
-                <div className="end-actions">
-                  <button className="end-home-button" onClick={training ? home : () => go('summary')}>
-                    {training ? 'INÍCIO' : 'RESULTADO'}
-                  </button>
-                  <button className="end-next-button" onClick={() => start(round.song)}>
-                    {training ? 'REPETIR' : 'TREINAR'}
-                  </button>
-                </div>
-              </div>
+              <EndBar
+                status={s.status}
+                title={s.finalTitle}
+                album={s.finalAlbum}
+                loading={busy}
+                canReplay={Boolean(training)}
+                onReplay={() => start(round.song)}
+                nextLabel={training ? undefined : 'RESULTADO'}
+                onNext={training ? () => browse(0) : () => go('summary')}
+                onHome={home}
+              />
             )}
             {active && s.paused && (
               <button className="leave-mode" onClick={home}>

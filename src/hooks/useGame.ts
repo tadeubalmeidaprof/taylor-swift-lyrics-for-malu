@@ -11,6 +11,7 @@ import {
   submitLiveGuess,
 } from '../services/gameApi'
 import {
+  answerLikeOnline,
   clearLocalGame,
   clearOnlineCopy,
   createLocalGame,
@@ -546,7 +547,7 @@ export function useGame() {
 
       const result = localGuess(game, cleaned)
       if (result.game !== game) applyLocalGame(result.game)
-      return result.outcome
+      return answerLikeOnline(result.outcome)
     }
 
     try {
